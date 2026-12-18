@@ -45,12 +45,13 @@
 </nav>
 <script>
 const N = 11, stage = document.getElementById('stage');
+const startIdx = Math.min(N, Math.max(1, parseInt(location.hash.slice(1)) || 1)) - 1;
 const imgs = Array.from({length:N}, (_, i) => {
-  const im = new Image(); im.src = `slides/${i+1}.jpg`; im.alt = `Слайд ${i+1}`;
+  const im = new Image(); im.fetchPriority = i === startIdx ? 'high' : 'low'; im.src = `slides/${i+1}.jpg`; im.alt = `Слайд ${i+1}`;
   im.className = 'slide'; im.decoding = 'async'; stage.appendChild(im); return im;
 });
 const bgA = document.getElementById('bgA'), bgB = document.getElementById('bgB'); let bgFlip = false;
-let cur = Math.min(N, Math.max(1, parseInt(location.hash.slice(1)) || 1)) - 1;
+let cur = startIdx;
 const prev = document.getElementById('prev'), next = document.getElementById('next'), count = document.getElementById('count');
 function show(i){
   if (i < 0 || i >= N) return;
