@@ -11,7 +11,7 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#fff;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
   .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
-  .slide{position:absolute;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
+  .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
          opacity:0;transform:translateX(30px);transition:opacity .35s ease,transform .35s ease;user-select:none;-webkit-user-drag:none;pointer-events:none}
   .slide.active{opacity:1;transform:none}
   .slide.left{transform:translateX(-30px)}
@@ -73,6 +73,15 @@ stage.addEventListener('touchend', e => {
   if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
   if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
 });
+// На экране офиса: первый клик/тап/клавиша сразу открывает во весь экран
+let autoFs = true;
+function enterFs(){
+  if (!autoFs) return; autoFs = false;
+  const d = document, e = d.documentElement;
+  if (!(d.fullscreenElement || d.webkitFullscreenElement)) (e.requestFullscreen || e.webkitRequestFullscreen)?.call(e);
+}
+addEventListener('pointerdown', e => { if (!e.target.closest('#fs')) enterFs(); }, {capture:true});
+addEventListener('keydown', e => { if (e.key !== 'f' && e.key !== 'а' && e.key !== 'Escape') enterFs(); }, {capture:true});
 show(cur);
 </script>
 </body>
