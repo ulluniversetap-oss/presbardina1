@@ -11,7 +11,10 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#fff;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
   .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
-  .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
+  .bg{position:fixed;inset:-60px;background:center/cover no-repeat;filter:blur(40px) saturate(1.1);opacity:0;transition:opacity .5s ease;z-index:0}
+  .bg.on{opacity:1}
+  .stage{z-index:1}
+  .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;
          opacity:0;transform:translateX(30px);transition:opacity .35s ease,transform .35s ease;user-select:none;-webkit-user-drag:none;pointer-events:none}
   .slide.active{opacity:1;transform:none}
   .slide.left{transform:translateX(-30px)}
@@ -25,9 +28,13 @@
   .count{min-width:64px;text-align:center;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
   .sep{width:1px;height:22px;background:rgba(255,255,255,.25);margin:0 2px}
   svg{width:20px;height:20px}
+  .bar{transition:opacity .4s ease}
+  body.idle{cursor:none}
+  body.idle .bar{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
+<div class="bg" id="bgA"></div><div class="bg" id="bgB"></div>
 <div class="stage" id="stage"></div>
 <nav class="bar" aria-label="Навигация по слайдам">
   <button id="prev" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -42,6 +49,7 @@ const imgs = Array.from({length:N}, (_, i) => {
   const im = new Image(); im.src = `slides/${i+1}.jpg`; im.alt = `Слайд ${i+1}`;
   im.className = 'slide'; im.decoding = 'async'; stage.appendChild(im); return im;
 });
+const bgA = document.getElementById('bgA'), bgB = document.getElementById('bgB'); let bgFlip = false;
 let cur = Math.min(N, Math.max(1, parseInt(location.hash.slice(1)) || 1)) - 1;
 const prev = document.getElementById('prev'), next = document.getElementById('next'), count = document.getElementById('count');
 function show(i){
@@ -49,6 +57,9 @@ function show(i){
   const back = i < cur;
   imgs.forEach((im, k) => { im.classList.toggle('active', k === i); im.classList.toggle('left', k !== i && (back ? k > i : k < i)); });
   cur = i;
+  bgFlip = !bgFlip;
+  const on = bgFlip ? bgA : bgB, off = bgFlip ? bgB : bgA;
+  on.style.backgroundImage = `url(slides/${i+1}.jpg)`; on.classList.add('on'); off.classList.remove('on');
   count.textContent = `${i+1} / ${N}`;
   prev.disabled = i === 0; next.disabled = i === N-1;
   history.replaceState(null, '', '#' + (i+1));
@@ -82,6 +93,11 @@ function enterFs(){
 }
 addEventListener('pointerdown', e => { if (!e.target.closest('#fs')) enterFs(); }, {capture:true});
 addEventListener('keydown', e => { if (e.key !== 'f' && e.key !== 'а' && e.key !== 'Escape') enterFs(); }, {capture:true});
+// Курсор и стрелки прячутся через 3 сек без движения мыши
+let idleT;
+function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); }
+['pointermove','pointerdown','touchstart'].forEach(ev => addEventListener(ev, wake, {passive:true}));
+wake();
 show(cur);
 </script>
 </body>
